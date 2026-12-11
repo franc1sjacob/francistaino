@@ -6,7 +6,8 @@ import { opaqueAt } from "./hit";
 import { measure, measureHouse, type Platform } from "./world";
 import { store } from "./store";
 import { createPetCounter } from "./pets";
-import { COUNTER_URL } from "./config";
+import { COUNTER_URL, HAT } from "./config";
+import { wearsHat } from "./season";
 import { fixedSteps } from "./physics";
 import { initState, tick, onPageSwap, handle, runCommand, clickAnywhere, throwBall, endFetch, callOut, houseInFront, type State, type World } from "./brain";
 import { attachThrow, setBall } from "./ball";
@@ -65,6 +66,9 @@ function isOffscreen(): boolean {
   return state.y < v.top || state.y - 60 > v.bottom;
 }
 
+// decided once per page load, so he never loses his hat mid-visit at midnight on new year's eve
+const hat = wearsHat(HAT);
+
 function draw(): void {
   const { W, H } = BUFFER;
   const m = state.mode;
@@ -81,6 +85,7 @@ function draw(): void {
     pose: state.pose,
     poseT: state.poseT,
     hang: airborne ? state.swingA : null,
+    hat,
   });
   paint(bctx, lastOut, W, H);
   ctx.clearRect(0, 0, canvas.width, canvas.height);

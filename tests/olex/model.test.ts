@@ -109,3 +109,12 @@ test("head wobble tilts only the head, not the body", () => {
   expect(changed).toBeGreaterThan(10);
   expect(lowChanged).toBe(0);
 });
+
+test("the santa hat only shows when asked for, and sits on top of his head", () => {
+  const plain = render(W, H, { yaw: 0 });
+  const hatted = render(W, H, { yaw: 0, hat: true });
+  expect(filled(hatted)).toBeGreaterThan(filled(plain));
+  expect(bounds(hatted).top).toBeLessThan(bounds(plain).top);
+  expect(hatted.some((c) => c === "#c42a36")).toBe(true);
+  expect(plain.some((c) => c === "#c42a36")).toBe(false);
+});
