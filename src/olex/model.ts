@@ -33,11 +33,12 @@ export type RenderOpts = {
   scratch?: number | null;  // back-leg scratch phase while sitting
   ball?: boolean;           // ball held in the mouth
   headTilt?: number;        // radians: tips the head side to side (as seen facing you) around the neck
+  hat?: boolean;            // santa hat on top of his head
 };
 
 export const BUFFER = { W: 64, H: 56, HANG_Y: 18, GROUND: 2 };
 
-type Mat = "fur" | "ear" | "muzzle" | "collar" | "eye" | "shine" | "tongue" | "ball";
+type Mat = "fur" | "ear" | "muzzle" | "collar" | "eye" | "shine" | "tongue" | "ball" | "hat" | "trim";
 type Group = "mid" | "front" | "back" | "head";
 type Part = {
   c: [number, number, number];
@@ -50,6 +51,7 @@ type Part = {
   tongue?: boolean;
   tail?: boolean;
   ball?: boolean;
+  hat?: boolean;
   leg?: number;
   phase?: number;
 };
@@ -93,6 +95,14 @@ function parts(P: Params): Part[] {
     ...eyes,
     { ...sph(-6.2, 12.0, 0, 2.2), mat: "fur", fluff: 0.2, tail: true, g: "back" },
     { ...ell(5.0, 10.9, 0, 3.3, 0.55, 4.4), mat: "collar", g: "front" },
+    // santa hat: fluffy white brim, a red cone that flops back, and a pompom on the tip
+    { ...ell(5.0, 19.4, 0, 3.9, 1.1, 3.9), mat: "trim", fluff: 0.1, bias: 0.4, hat: true, g: "head" },
+    { ...sph(4.8, 20.8, 0, 3.1), mat: "hat", bias: 0.2, hat: true, g: "head" },
+    { ...sph(4.0, 22.3, 0, 2.4), mat: "hat", hat: true, g: "head" },
+    { ...sph(2.9, 23.3, 0, 1.8), mat: "hat", hat: true, g: "head" },
+    { ...sph(1.6, 23.6, 0, 1.3), mat: "hat", hat: true, g: "head" },
+    { ...sph(0.5, 23.1, 0, 1.0), mat: "hat", hat: true, g: "head" },
+    { ...sph(-0.3, 22.2, 0, 1.4), mat: "trim", fluff: 0.15, bias: 0.4, hat: true, g: "head" },
   ];
   const legs: [number, number, number][] = [[3.3, 2.2, 0], [3.3, -2.2, Math.PI], [-3.3, 2.2, Math.PI], [-3.3, -2.2, 0]];
   legs.forEach(([lx, lz, phase], leg) => {
@@ -196,6 +206,8 @@ const PAL: Record<Mat, string[]> = {
   shine: ["#ffffff", "#ffffff", "#ffffff", "#ffffff", "#ffffff"],
   tongue: ["#c25a64", "#d66b75", "#e8848d", "#f3a3aa", "#f3a3aa"],
   ball: ["#9c4a2d", "#bd5d3a", "#d97757", "#e8957a", "#f2b49f"],
+  hat: ["#7a1420", "#9c1c2a", "#c42a36", "#e04848", "#ee6a64"],
+  trim: ["#b9c2cc", "#d6dce2", "#eef1f4", "#ffffff", "#ffffff"],
 };
 const OUTLINE = "#3a2114";
 const LIGHT = (() => {
@@ -230,6 +242,7 @@ export function render(W: number, H: number, o: RenderOpts): (string | null)[] {
     const p = v.p;
     if (p.tongue && !tongue) continue;
     if (p.ball && !o.ball) continue;
+    if (p.hat && !o.hat) continue;
     let { x, y, z } = v;
     if (p.leg !== undefined && walk !== null) {
       const s = Math.sin(walk * Math.PI * 2 + (p.phase ?? 0));
